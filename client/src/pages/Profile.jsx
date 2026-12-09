@@ -38,7 +38,7 @@ export default function Profile() {
     setStatus({ type: '', message: '' });
     setSaving(true);
     try {
-      await api.patch('/me', form);
+      await api.patch('/me/profile', form);
       await refresh();
       setStatus({ type: 'success', message: 'Profil mis à jour.' });
     } catch (err) {
