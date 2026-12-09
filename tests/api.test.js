@@ -64,7 +64,7 @@ const user = {
 before(async () => {
   await initDb({ path: ':memory:', persist: false });
   const app = createApp();
-  server = app.listen(0, '127.0.0.1');
+  server = app.listen(0);
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}`;
 });
