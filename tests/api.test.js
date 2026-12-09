@@ -136,7 +136,8 @@ describe('Inscription et connexion', () => {
     assert.equal(status, 201);
     assert.equal(data.user.email, user.email);
     assert.equal(data.user.name, user.name);
-    assert.equal(data.subscription.active, false);
+    assert.equal(data.subscription.premium, false);
+    assert.equal(data.subscription.active, null);
 
     const me = await client.get('/api/auth/me');
     assert.equal(me.status, 200);
@@ -272,7 +273,9 @@ describe('Premium', () => {
 
     const trial = await client.post('/api/premium/trial');
     assert.equal(trial.status, 201);
-    assert.equal(trial.data.subscription.active, true);
+    assert.equal(trial.data.subscription.premium, true);
+    assert.equal(trial.data.subscription.active.status, 'trial');
+    assert.ok(trial.data.subscription.active.endsAt, 'date de fin de l’essai attendue');
 
     const allowed = await client.get(`/api/courses/${premiumCourse.slug}/lessons/${lockedLesson.slug}`);
     assert.equal(allowed.status, 200);
@@ -344,11 +347,11 @@ describe('Sécurité des entrées', () => {
       headers: {
         'content-type': 'application/json',
         origin: 'https://attaquant.example',
-        cookie: (await (async () => '')()) || '',
       },
       body: JSON.stringify({ name: 'Pirate' }),
     });
     assert.equal(res.status, 403);
+    assert.match((await res.json()).error, /Origine/);
   });
 
   it('ne divulgue pas les réponses du quiz dans le contenu de la leçon', async () => {
